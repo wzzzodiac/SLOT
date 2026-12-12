@@ -38,7 +38,7 @@ export function parseSubmission(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400,'Check your request.');
   const allowed = new Set(['code','requestId','name','date','time','description']);
   if (Object.keys(body).some(key => !allowed.has(key))) throw new HttpError(400,'Unexpected field.');
-  if (typeof body.code!=='string'||!CODE_RE.test(body.code)) throw new HttpError(403,'That code is unavailable. Ask Walter for a new one.');
+  if (typeof body.code!=='string'||!CODE_RE.test(body.code)) throw new HttpError(403,'That code is unavailable. Ask for a new one.');
   if (typeof body.requestId!=='string'||!ID_RE.test(body.requestId)) throw new HttpError(400,'Refresh and try again.');
   const name = clean(body.name,80,'your name');
   const description = clean(body.description,500,'the note',true);

@@ -31,7 +31,7 @@ form.addEventListener('submit',async event=>{
     const response=await fetch((config.apiBase??'')+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
     const answer=await response.json();if(!response.ok)throw new Error(answer.error??'Could not send. Try again.');
     if(answer.delivery==='sent'){form.reset();retry=null;await celebrate();}
-    else{locked=true;status.textContent=answer.delivery==='uncertain'?'Saved. Walter needs to check email delivery. Please do not send again.':answer.delivery==='failed'?'Saved, but email delivery failed. Walter can check it. Your code is used.':'Saved. The email is queued. Your code is used.';send.querySelector('span').textContent='Received';status.focus({preventScroll:true});}
+    else{locked=true;status.textContent=answer.delivery==='uncertain'?'Saved. Email delivery is uncertain. Please do not send again.':answer.delivery==='failed'?'Saved, but email delivery failed. Your code is used.':'Saved. The email is queued. Your code is used.';send.querySelector('span').textContent='Received';status.focus({preventScroll:true});}
   }catch(error){showError(error.name==='TimeoutError'||error.name==='TypeError'?'Connection hiccup. Keep this page open and try again — the same request will be checked.':error.message);}
   finally{busy=false;form.removeAttribute('aria-busy');if(!locked){form.inert=false;send.disabled=false;send.querySelector('span').textContent='Send';}}
 });

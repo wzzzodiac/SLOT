@@ -1,1 +1,25 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Privacy · SLOT</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body><main class="privacy-page"><a href="./">← Back to SLOT</a><h1>A little privacy.</h1><p>SLOT is Walter's personal invitation tool. Sending a plan shares your name, proposed Berlin date and time, and note with Walter. You do not need an account or an email address.</p><p>The private backend stores the proposal and delivery status to prevent duplicate messages. Records remain there until Walter removes them; emailed copies remain in his Gmail. Ask Walter if you want your proposal removed. Invitation codes are stored as hashes. A short-lived, keyed hash of the connection IP limits abuse. SLOT adds no analytics or advertising trackers.</p><p>GitHub hosts the public page. Cloudflare hosts the backend and private owner login. These providers process ordinary connection and security data under their own policies. Google authorization is restricted to Walter's account and used to send proposal emails to himself. SLOT requests basic identity and Gmail send permission, with no mailbox reading or calendar access. The renewable Gmail credential is encrypted in the backend.</p><p>An invitation lets its holder send one proposal. It does not reserve a time or add anything to a calendar. Do not include sensitive information in the note.</p><p>Updated 30 October 2026.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Privacy · SLOT</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="privacy-page">
+    <a href="./">← Back to SLOT</a>
+    <h1>Privacy</h1>
+    <p>One code sends one proposal to wzodiac. It includes your name, note and proposed time in Berlin. You don’t need an account or email address. Please leave sensitive details out of the note.</p>
+    <p>Cloudflare D1 stores the proposal and delivery status to prevent duplicate emails. For new proposals, the next scheduled cleanup removes both from the active database 30 days after the proposed 30-minute slot ends. Earlier proposals still need manual removal.</p>
+    <p>The Gmail copy and its calendar attachment are managed manually. The 30-day rule does not apply to them or to calendar entries imported by hand. To request removal, contact wzodiac where you received your code.</p>
+    <p>SLOT stores codes as hashes. New unused passes are removed after one hour. To limit repeated attempts, SLOT stores a keyed hash of the connection IP for about a day. There are no analytics or ad trackers.</p>
+    <p>GitHub hosts the public page. Cloudflare hosts the backend and owner login. Both process connection data. Google verifies the owner’s identity and sends the email to the owner. SLOT cannot read the inbox or edit a calendar. The Gmail refresh token is encrypted.</p>
+    <p>Sending a proposal does not reserve a time.</p>
+    <p>Updated 12 December 2026.</p>
+  </main>
+</body>
+</html>

@@ -34,7 +34,17 @@ For GitHub Pages set `public/config.js` to the Worker origin. The workflow publi
 
 ## Operation
 
-The one-minute Cron handles queued mail. No active PC is needed. Provider failure may delay or prevent a notification; accepted proposals stay recorded. The code does not become usable again. Reconnecting Gmail resumes only authorization failures that happened before any Gmail POST. Other failed or `uncertain` work is held; do not requeue it without checking the Gmail Sent folder. Re-importing an ICS may create duplicates depending on the calendar client; SLOT cannot modify an already imported event. Proposal records remain in the private backend until the owner removes them; the privacy page states this explicitly.
+The one-minute Cron handles queued mail and retention. Provider failure may delay or prevent a notification. A used code stays spent. Reconnecting Gmail resumes only authorization failures that happened before any Gmail POST. Other failed or `uncertain` work is held until deletion. Check Gmail Sent before investigating an ambiguous delivery. Re-importing an ICS may create duplicates.
+
+### Retention and rollout
+
+1. On a local test copy, run `npm ci --ignore-scripts`, `npm test` and `node tools/check-d1-runtime.mjs`. The latter uses a temporary Miniflare database.
+2. Before deploying the new Worker, confirm the target D1 database and review pending migrations. Apply `migrations/0003.sql` through the D1 migration flow. It adds nullable deadlines and indexes without backfilling existing rows. The earlier Worker can run with these additional columns.
+3. Deploy the Worker first. Confirm the new build and the one-minute Cron, then publish the matching Pages notice. Publishing Pages alone cannot update the Worker or D1.
+
+Only the updated Worker sets deadlines. The first successful cleanup at or after 30 × 24 hours from the end of the proposed slot removes the new request, delivery metadata and its new pass from active D1, including undelivered jobs. Once due, a job cannot be claimed or start a new send. After one hour from issue, new unused passes are removed and used pass labels are cleared. This keeps the hourly issuance limit intact. Legacy proposals and invitations without a deadline remain under manual control.
+
+D1 cleanup cannot remove Gmail messages, attachments or imported calendar events. Handle requests for those copies separately. SLOT has no mailbox read, delete or calendar permissions.
 
 ## Design and verification
 

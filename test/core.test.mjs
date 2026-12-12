@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomToken,sha256,validateSubmission,berlinToUTC,createICS,createMIME,encrypt,decrypt,foldLine} from '../src/core.mjs';
 const id='d587d91c-4b72-4f1e-8fd2-4ee3c856363e';
 const now=Date.parse('2026-10-30T10:00Z');
-const valid=()=>({code:randomToken(),requestId:id,name:'Walter',date:'2026-10-31',time:'12:00',description:'Coffee?'});
+const valid=()=>({code:randomToken(),requestId:id,name:'Example',date:'2026-10-31',time:'12:00',description:'Coffee?'});
 test('codes have 128 random bits and a fixed copyable representation',()=>{const set=new Set();for(let i=0;i<1000;i++){const code=randomToken();assert.match(code,/^[A-Za-z0-9_-]{22}$/);set.add(code);}assert.equal(set.size,1000);});
 test('Berlin date uses correct winter and summer offsets',()=>{assert.equal(new Date(berlinToUTC('2026-10-31T12:00')).toISOString(),'2026-10-31T11:00:00.000Z');assert.equal(new Date(berlinToUTC('2027-06-01T12:00')).toISOString(),'2027-06-01T10:00:00.000Z');});
 test('nonexistent, ambiguous and impossible dates are rejected',()=>{for(const date of ['2027-03-28T02:30','2027-10-31T02:30','2026-02-30T12:00','invalid'])assert.throws(()=>berlinToUTC(date));});

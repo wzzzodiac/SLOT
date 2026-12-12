@@ -42,7 +42,7 @@ export async function dispatch(env, max = 3) {
       }
       const sent=await result.json();
       if(typeof sent.id!=='string')throw new Error('Missing receipt');
-      await env.DB.prepare("UPDATE outbox SET state='sent',gmail_id=?,error=NULL,lease=NULL WHERE request_id=? AND lease=? AND state='sending'").bind(sent.id,job.request_id,lease).run();
+      await env.DB.prepare("UPDATE outbox SET state='sent',error=NULL,lease=NULL WHERE request_id=? AND lease=? AND state='sending'").bind(job.request_id,lease).run();
     } catch {
       await env.DB.prepare("UPDATE outbox SET state='uncertain',error='gmail_delivery_unknown',lease=NULL WHERE request_id=? AND lease=? AND state='sending'").bind(job.request_id,lease).run();
     }

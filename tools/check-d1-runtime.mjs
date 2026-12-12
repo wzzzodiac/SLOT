@@ -1,7 +1,7 @@
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {readFile,readdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {consume} from '../src/store.mjs';
+import {consume,purgeExpired} from '../src/store.mjs';
 const runtime=new Miniflare(convertV4MiniflareOptions({workers:[{name:'slot-test',modules:true,script:'export default { fetch(){ return new Response("test"); } };',d1Databases:['DB'],compatibilityDate:'2026-10-30'}]}));
 try{
   const db=await runtime.getD1Database('DB');
@@ -14,9 +14,13 @@ try{
   }
   const now=Date.now();
   await db.prepare('INSERT INTO invitations(hash,created_at,expires_at)VALUES(?,?,?)').bind('runtime-test-hash',now,now+60000).run();
-  const results=await Promise.allSettled(Array.from({length:50},()=>consume(db,{id:crypto.randomUUID(),hash:'runtime-test-hash',digest:'same',proposal:{name:'Synthetic runtime test'},now})));
+  const results=await Promise.allSettled(Array.from({length:50},()=>consume(db,{id:crypto.randomUUID(),hash:'runtime-test-hash',digest:'same',proposal:{name:'Synthetic runtime test',end:now+3600000},now})));
   assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
   assert.equal((await db.prepare('SELECT count(*) n FROM requests').first()).n,1);
   assert.equal((await db.prepare('SELECT count(*) n FROM outbox').first()).n,1);
-  console.log('Actual workerd/D1 runtime: 50 competing consumers, one request, one outbox. Passed.');
+  await purgeExpired(db,now+3600000+30*86400000);
+  assert.equal((await db.prepare('SELECT count(*) n FROM requests').first()).n,0);
+  assert.equal((await db.prepare('SELECT count(*) n FROM outbox').first()).n,0);
+  assert.equal((await db.prepare('SELECT count(*) n FROM invitations').first()).n,1);
+  console.log('Local workerd/D1: 50 competing consumers, one request, one outbox, retention and legacy exclusion passed.');
 }finally{await runtime.dispose();}

@@ -1,5 +1,5 @@
 import {HttpError,randomToken,sha256,keyedHash,parseSubmission,validateTimeWindow,encrypt} from './core.mjs';
-import {consume,resumeAfterReconnect} from './store.mjs';
+import {consume,resumeAfterReconnect,purgeExpired} from './store.mjs';
 import {requireAdmin,verifyJWT} from './auth.mjs';
 import {dispatch} from './mail.mjs';
 import {staticAsset,buildId} from './static.mjs';
@@ -84,7 +84,7 @@ async function admin(request,env) {
     const count=await env.DB.prepare('SELECT count(*) AS n FROM invitations WHERE created_at>?').bind(Date.now()-3600000).first();
     if(count.n>=30)throw new HttpError(429,'Enough passes for now. Try later.');
     const code=randomToken(),now=Date.now(),expiresAt=now+body.minutes*60000;
-    await env.DB.prepare('INSERT INTO invitations(hash,label,created_at,expires_at) VALUES(?,?,?,?)').bind(await sha256(code),body.label,now,expiresAt).run();
+    await env.DB.prepare('INSERT INTO invitations(hash,label,created_at,expires_at,purge_after) VALUES(?,?,?,?,?)').bind(await sha256(code),body.label,now,expiresAt,now+3600000).run();
     return json({code,expiresAt},201);
   }
   if(path==='/api/admin/revoke') {
@@ -119,6 +119,10 @@ export default {
     return out;
   },
   async scheduled(controller,env,ctx) {
-    ctx.waitUntil((async()=>{await dispatch(env);const now=Date.now();await env.DB.prepare('DELETE FROM rate_limits WHERE expires_at<?').bind(now-86400000).run();await env.DB.prepare('DELETE FROM oauth_states WHERE expires_at<?').bind(now).run();})());
+    const now=Date.now();
+    ctx.waitUntil(purgeExpired(env.DB,now));
+    ctx.waitUntil(dispatch(env));
+    ctx.waitUntil(env.DB.prepare('DELETE FROM rate_limits WHERE expires_at<?').bind(now-86400000).run());
+    ctx.waitUntil(env.DB.prepare('DELETE FROM oauth_states WHERE expires_at<?').bind(now).run());
   }
 };
